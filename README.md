@@ -150,11 +150,34 @@ Dates `from` / `to` are **Asia/Kolkata** calendar days (`YYYY-MM-DD`).
    - `storeDomain` e.g. `headroomapp.ai` (no `https://`)  
    - `storeType`: `SAAS`  
    - `planId` required  
-3. Vyral issues Platform `client_id` / `client_secret`; you register **redirect URI(s)** for web admin Connect.
+3. Create Platform app credentials on the **Vyral brand page** (next subsection).
+
+### Step 0b — Get `client_id` and `client_secret` (Vyral brand settings)
+
+Brand operators create the OAuth app themselves in Vyral (no need to wait for a Vyral engineer to email secrets).
+
+1. Sign in to Vyral as the **brand** (same org that owns the SAAS store).
+2. Open **Brand → Settings**: `https://vyral.co.in/brand/settings`  
+   (development: `https://development.vyral.co.in/brand/settings`).
+3. Scroll to the **Platform apps** section (`PlatformOAuthAppsSettings`).
+4. Click **Create app**.
+5. Fill in:
+   - **App name** — e.g. `Headroom ambassador` or `Creator invite app`
+   - **Redirect URIs** — one per line, **exact** match for OAuth return  
+     - Your production web Connect callback origin, **or**  
+     - Sample Worker: `{APP_ORIGIN}` with **no `/callback` suffix** (OAuth returns to `GET /`)
+   - **Scopes** — enable `read` and `write` for create flows (links, orders, KYC)
+6. Click **Create Platform app**.
+7. On the new app card:
+   - Copy **Client ID**
+   - Reveal and copy **Client secret** (eye icon; keep server-side only)
+8. Paste both into your product (or this sample’s **Admin → Vyral connection** / `/admin/integration`). Never put the secret in mobile apps or public git.
+
+You can create more than one Platform app per brand (e.g. staging vs production) with different redirect URIs.
 
 ### Step 1 — Server: OAuth install (web admin)
 
-1. Admin clicks **Connect Vyral** in your web settings.
+1. Admin clicks **Connect Vyral** in your web settings (uses the `client_id` / secret from Step 0b).
 2. Browser → `{HOST}/oauth/authorize?response_type=code&client_id&redirect_uri&scope=write&state`.
 3. Your **server** exchanges the code:
 
@@ -331,7 +354,7 @@ npm run dev
 ```
 
 Secrets are **never** committed. See [DEBUG.md](./DEBUG.md) and [CI.md](./CI.md).  
-Platform credentials are entered in the sample admin UI and stored in D1.
+Platform credentials come from Vyral **Brand → Settings → Platform apps** (Step 0b); paste them into the sample admin UI (**Vyral connection**) — stored in D1, not git.
 
 **OAuth `redirect_uri`:** Worker origin only (no `/callback`).  
 **Webhook:** `{APP_ORIGIN}/api/vyral/webhooks`.

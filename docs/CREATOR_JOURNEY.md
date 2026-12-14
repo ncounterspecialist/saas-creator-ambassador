@@ -22,6 +22,7 @@ Brands can run ambassador **controls in Vyral** without building every admin scr
 
 | Control | Where in Vyral | Notes |
 |---|---|---|
+| **Platform `client_id` / `client_secret`** | `/brand/settings` → **Platform apps** → **Create app** | Copy Client ID + reveal Client secret; set redirect URIs (Worker = origin, no `/callback`). See README Step 0b. |
 | Ambassador program (name, terms, ACTIVE/PAUSED, drives) | `/brand/settings` → ambassador program · `/brand/ambassador` → **Program** tab | Same program Platform `POST /ambassador-programs` updates |
 | Creators, performance, posts, payouts | `/brand/ambassador` | Tabs for overview, creators, performance, posts, payouts; filter by creator email |
 | Partnership / application decisions | `/brand/dashboard` (and related partnership UIs) | Used when approval mode is **DASHBOARD** |
