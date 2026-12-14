@@ -90,10 +90,10 @@ Attribution answers: *which creator drove this conversion?*
    - `storeDomain` — your brand domain (SAAS store integration)
 4. Creator shares **`shortLink`** (web or mobile share sheet).
 5. Visitor opens short link → onelink → your site/app with:
-   - **`vyral_affid={affiliateCode}`** ← payout attribution  
+   - Creator **`affiliateCode`** on the landing (payout attribution)  
    - `utm_source=vyral`, `utm_medium=ambassador`, `utm_campaign={affiliateCode}` ← analytics only
-6. **Web:** read `vyral_affid` on first landing; store in first-party cookie / local storage.  
-   **Mobile:** read deep link / universal link / install referrer / deferred deep link; store in secure prefs until conversion.
+6. **Web:** capture the affiliate code on first landing; store in first-party cookie / local storage.  
+   **Mobile:** read deep link / universal link / install referrer / deferred deep link; store the affiliate code in secure prefs until conversion.
 7. On **paid** conversion, your backend:
 
 ```http
@@ -117,7 +117,7 @@ Content-Type: application/json
 
 | Signal | Use for |
 |---|---|
-| `affiliateCode` / `vyral_affid` | **Payout attribution** |
+| `affiliateCode` (from the shared short link / landing) | **Payout attribution** |
 | `utm_*` | Analytics / campaign reporting only |
 
 Do **not** invent your own tracking URLs. Always use Platform `shortLink` / `affiliateLink`.
@@ -184,8 +184,8 @@ When a creator is approved in your product (web or mobile apply flow):
 
 | Surface | Capture |
 |---|---|
-| Web | Query `vyral_affid` on first hit; first-party cookie (SameSite=Lax), 30d+ TTL aligned with your attribution window |
-| Mobile | Universal Links / App Links / Play Install Referrer / deferred deep link carrying `vyral_affid`; store until first paid conversion |
+| Web | Capture affiliate code on first hit; first-party cookie (SameSite=Lax), 30d+ TTL aligned with your attribution window |
+| Mobile | Universal Links / App Links / Play Install Referrer / deferred deep link carrying the affiliate code; store until first paid conversion |
 | Cross-device | Prefer email/login stitching: if user later signs in, bind stored code to account on your server |
 
 Your checkout must read the stored code when creating the order payload for Step 6.
@@ -252,7 +252,7 @@ Mobile does not receive Vyral webhooks directly.
 - My link + system share sheet  
 - Earnings / payout history  
 - KYC form  
-- Deep link handler for `vyral_affid` when the app is the landing surface  
+- Deep link handler for the affiliate tracking code when the app is the landing surface  
 
 ### Mobile (brand) — optional later
 
@@ -288,7 +288,7 @@ Run the sample locally to learn the Platform contract, then reimplement against 
 - [ ] Brand completes OAuth from **web admin**; `GET /org` succeeds.  
 - [ ] Mobile never embeds `client_secret` or Platform access token.  
 - [ ] Creator (web + mobile) can display and share `shortLink`.  
-- [ ] Web cookie + mobile deep link both persist `vyral_affid` until conversion.  
+- [ ] Web cookie + mobile deep link both persist the affiliate code until conversion.  
 - [ ] Paid order appears in analytics + creator payouts.  
 - [ ] Refunded order updates reporting.  
 - [ ] KYC write/read works from web and mobile via BFF.  

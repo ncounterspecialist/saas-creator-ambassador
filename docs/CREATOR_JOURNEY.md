@@ -160,13 +160,13 @@ Creators should **not** strip query params or replace the short link with a bare
 
 1. Fan opens `shortLink`.
 2. Vyral short link → onelink tracker → brand site/app.
-3. Destination carries **`vyral_affid={affiliateCode}`** (this is what pays them).
+3. Destination is tagged with the creator’s **`affiliateCode`** (this is what pays them).
 4. Also carries UTMs (`utm_source=vyral`, `utm_medium=ambassador`, `utm_campaign={code}`) for analytics only.
 
 | Landing | Your product must |
 |---|---|
-| Brand **website** | Read `vyral_affid`, store cookie/session |
-| Brand **mobile app** (if fan lands in-app) | Read deep link / universal link / install referrer; store until purchase |
+| Brand **website** | Read the affiliate tracking code from the landing URL / Vyral redirect, store cookie/session |
+| Brand **mobile app** (if fan lands in-app) | Read deep link / universal link / install referrer carrying the affiliate code; store until purchase |
 
 **Creator UX:** optional “Clicks” on home (from `GET .../analytics/creator` → `clickCount`).
 
@@ -261,7 +261,7 @@ Creator          Brand admin         Your BFF              Vyral Platform       
    |<-- shortLink ----|<-----------------|                       |                  |
    |-- share shortLink ----------------------------------------------------------->|
    |                  |                  |                       |<-- open shortLink|
-   |                  |                  |                       |-- redirect + affid
+   |                  |                  |                       |-- redirect + affiliate code
    |                  |                  |<-- paid webhook ------| (your billing)   |
    |                  |                  |-- POST /store-orders ->|                  |
    |-- open earnings ->                  |-- GET payouts/analytics -->|             |
@@ -277,7 +277,7 @@ Creator          Brand admin         Your BFF              Vyral Platform       
 - [ ] My link: show `shortLink`, copy, system share  
 - [ ] Earnings / payout history  
 - [ ] KYC / bank status (masked)  
-- [ ] Deep link handler if the **fan** can land in the same app with `vyral_affid`  
+- [ ] Deep link handler if the **fan** can land in the same app with the affiliate tracking code  
 
 ## What the creator never does
 
