@@ -22,7 +22,7 @@ Brands can run ambassador **controls in Vyral** without building every admin scr
 
 | Control | Where in Vyral | Notes |
 |---|---|---|
-| **Platform `client_id` / `client_secret`** | `/brand/settings` → **Platform apps** → **Create app** | Copy Client ID + reveal Client secret; set redirect URIs (Worker = origin, no `/callback`). See README Step 0b. |
+| **Platform `client_id` / `client_secret`** | `/brand/settings` → **Platform apps** → **Create app** | Copy Client ID + reveal Client secret; set redirect URIs (Worker = origin, no `/callback`). See README Step 0b. **Never share `client_secret`** — leak allows forged `store-orders` / fake sales & payout distortion. |
 | Ambassador program (name, terms, ACTIVE/PAUSED, drives) | `/brand/settings` → ambassador program · `/brand/ambassador` → **Program** tab | Same program Platform `POST /ambassador-programs` updates |
 | Creators, performance, posts, payouts | `/brand/ambassador` | Tabs for overview, creators, performance, posts, payouts; filter by creator email |
 | Partnership / application decisions | `/brand/dashboard` (and related partnership UIs) | Used when approval mode is **DASHBOARD** |
@@ -290,7 +290,7 @@ Creator          Brand admin         Your BFF              Vyral Platform       
 
 ## What the creator never does
 
-- Never enters Platform `client_secret`  
+- Never sees or enters Platform `client_secret` (brand server only — secret leak can post false sales)  
 - Never calls Vyral Platform APIs with a brand install token from the device  
 - Never builds tracking URLs manually  
 - Never relies on UTMs to “prove” a sale  

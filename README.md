@@ -173,6 +173,10 @@ Brand operators create the OAuth app themselves in Vyral (no need to wait for a 
    - Reveal and copy **Client secret** (eye icon; keep server-side only)
 8. Paste both into your product (or this sample’s **Admin → Vyral connection** / `/admin/integration`). Never put the secret in mobile apps or public git.
 
+**Never reveal `client_secret` to anyone** — not creators, not contractors without need-to-know, not client-side code, not screenshots in tickets/Slack, not public repos.
+
+With `client_secret` (and a stolen or minted install token), an attacker can call Platform **write** APIs as your brand — including **`POST /api/platform/v1/store-orders`**. That means they can post **false paid sales**, attribute fake commissions to chosen creators, and **distort revenue / payout reporting**. Treat the secret like a production bank credential: server vault only, rotate if leaked, revoke installs when staff leave.
+
 You can create more than one Platform app per brand (e.g. staging vs production) with different redirect URIs.
 
 ### Step 1 — Server: OAuth install (web admin)
@@ -251,7 +255,8 @@ Mobile does not receive Vyral webhooks directly.
 ### Step 10 — Hardening
 
 - All Platform calls from your BFF with `Authorization: Bearer`.
-- Rotate/renew tokens; handle 401/403.
+- **`client_secret` and install `access_token` never leave the server** — leak = forged `store-orders` / fake revenue.
+- Rotate/renew tokens; handle 401/403; revoke on offboarding.
 - Webhook handler returns 2xx quickly; dedupe on `X-Vyral-Delivery-Id`.
 - Mobile attestation / your session auth in front of every BFF route that proxies Vyral.
 
@@ -319,7 +324,7 @@ Run the sample locally to learn the Platform contract, then reimplement against 
 - [ ] Refunded order updates reporting.  
 - [ ] KYC write/read works from web and mobile via BFF.  
 - [ ] Webhook signature verified; approve works (if enabled).  
-- [ ] No Platform secrets in git, APK/IPA, or frontend bundles.
+- [ ] No Platform secrets in git, APK/IPA, frontend bundles, or shared chats; `client_secret` never shown to creators.
 
 ---
 
