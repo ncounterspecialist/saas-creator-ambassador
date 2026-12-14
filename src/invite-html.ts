@@ -617,7 +617,7 @@ export function shell(input: ShellInput): string {
       </div>
       <div class="org-switcher">
         <p class="org-switcher-label">${isCreator ? 'Creator program' : 'Brand organization'}</p>
-        <p class="org-switcher-name">Lush Hair Africa</p>
+        <p class="org-switcher-name">Acme SaaS</p>
       </div>
       ${isCreator || input.signedIn ? `<div class="org-switcher">
         <p class="org-switcher-label">${isCreator ? 'Your creator org' : 'Demo creator org'}</p>
@@ -638,7 +638,7 @@ export function shell(input: ShellInput): string {
       ${input.notice ? `<p class="demo-banner">${esc(input.notice)}</p>` : ''}
       <header class="app-header">
         <div>
-          <h1>Lush Hair Africa</h1>
+          <h1>Acme SaaS</h1>
           <p class="app-header-meta" style="margin:0;">${isCreator ? 'Creator portal' : 'Brand workspace'}</p>
         </div>
         <span class="app-header-meta">${isCreator ? 'Sample · creator-facing' : 'Sample · matches Vyral /brand'}</span>
@@ -652,7 +652,7 @@ export function shell(input: ShellInput): string {
     ` : `
     <header class="topbar">
       <div class="brand-block">
-        <a class="brand" href="/">Lush Hair Africa</a>
+        <a class="brand" href="/">Acme SaaS</a>
         <span class="brand-sub">Creator invite · sample</span>
       </div>
       ${topPublicNav}
@@ -662,7 +662,7 @@ export function shell(input: ShellInput): string {
     ${input.body}
     <footer class="footer-bar">
       <strong>Brand Invite Demo</strong>
-      <span>Sample creator invite for the Lush Hair Africa team</span>
+      <span>Sample creator invite for the Acme SaaS team</span>
     </footer>
     `}
   </div>
@@ -680,7 +680,7 @@ export function htmlResponse(html: string, status = 200, headers: HeadersInit = 
 export function landingBody(): string {
   return `<section class="hero">
     <div class="hero-inner">
-      <p class="brand-sub" style="color:rgba(255,255,255,0.75);margin-bottom:0.75rem;">Lush Hair Africa · Ambassador program</p>
+      <p class="brand-sub" style="color:rgba(255,255,255,0.75);margin-bottom:0.75rem;">Acme SaaS · Ambassador program</p>
       <h1>Turn your influence into income</h1>
       <p>Partner with the brand, share styles you love, and earn a flat commission on every tracked sale.</p>
       <p><a class="button" href="/apply">Apply now</a></p>
@@ -711,7 +711,7 @@ export function landingBody(): string {
     <div class="section">
       <h2>Questions</h2>
       <div class="grid cols-2">
-        <div class="card"><h3>Is this a live campaign?</h3><p>No. This page is a sample for the Lush Hair team.</p></div>
+        <div class="card"><h3>Is this a live campaign?</h3><p>No. This page is a sample for the Acme SaaS team.</p></div>
         <div class="card"><h3>What is the commission?</h3><p>10% for every creator. There are no tiers.</p></div>
       </div>
     </div>

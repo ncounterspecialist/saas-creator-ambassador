@@ -104,7 +104,7 @@ export async function handleInviteApp(
   if (url.pathname === '/auth' && request.method === 'GET') {
     return page(env, url, dark, signedIn, {
       title: 'Team sign-in · Brand Invite Demo',
-      description: 'Sign in for the Lush Hair brand team.',
+      description: 'Sign in for the Acme SaaS brand team.',
       path: '/auth',
       admin: true,
       body: authForm(String(url.searchParams.get('next') ?? '/admin'), ''),
@@ -118,7 +118,7 @@ export async function handleInviteApp(
   if (url.pathname === '/apply' && request.method === 'GET') {
     return page(env, url, dark, signedIn, {
       title: 'Apply · Brand Invite Demo',
-      description: 'Apply to the sample Lush Hair Africa creator program.',
+      description: 'Apply to the sample Acme SaaS creator program.',
       path: '/apply',
       notice: DEMO_NOTICE,
       body: applyForm({}, {}),
@@ -149,8 +149,8 @@ export async function handleInviteApp(
 
   if (url.pathname === '/' && request.method === 'GET') {
     return page(env, url, dark, signedIn, {
-      title: 'Brand Invite Demo · Lush Hair Africa',
-      description: 'A sample creator invite page for the Lush Hair Africa team.',
+      title: 'Brand Invite Demo · Acme SaaS',
+      description: 'A sample creator invite page for the Acme SaaS team.',
       path: '/',
       notice: DEMO_NOTICE,
       body: landingBody(),
@@ -315,7 +315,7 @@ async function signIn(request: Request, env: InviteEnv, store: Store | null, url
   if (!store || !secret) {
     return page(env, url, false, false, {
       title: 'Team sign-in · Brand Invite Demo',
-      description: 'Sign in for the Lush Hair brand team.',
+      description: 'Sign in for the Acme SaaS brand team.',
       path: '/auth',
       admin: true,
       body: authForm(next, 'Set SESSION_SECRET, ADMIN_EMAIL, and ADMIN_PASSWORD, then create the database.'),
@@ -325,7 +325,7 @@ async function signIn(request: Request, env: InviteEnv, store: Store | null, url
   if (!admin || admin.role !== 'admin' || !(await verifyPassword(password, admin.passwordHash))) {
     return page(env, url, false, false, {
       title: 'Team sign-in · Brand Invite Demo',
-      description: 'Sign in for the Lush Hair brand team.',
+      description: 'Sign in for the Acme SaaS brand team.',
       path: '/auth',
       admin: true,
       body: authForm(next, 'That email or password is not an admin account.'),
@@ -371,7 +371,7 @@ async function submitApplication(
   if (Object.keys(errors).length > 0) {
     return page(env, url, dark, signedIn, {
       title: 'Apply · Brand Invite Demo',
-      description: 'Apply to the sample Lush Hair Africa creator program.',
+      description: 'Apply to the sample Acme SaaS creator program.',
       path: '/apply',
       notice: DEMO_NOTICE,
       body: applyForm(values, errors),
@@ -395,7 +395,7 @@ async function submitApplication(
   } catch {
     return page(env, url, dark, signedIn, {
       title: 'Apply · Brand Invite Demo',
-      description: 'Apply to the sample Lush Hair Africa creator program.',
+      description: 'Apply to the sample Acme SaaS creator program.',
       path: '/apply',
       notice: DEMO_NOTICE,
       body: applyForm(values, { email: 'An application for this email is already saved.' }),

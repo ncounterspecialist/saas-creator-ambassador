@@ -2,7 +2,7 @@
 
 This Worker hosts the brand’s own creator invite app: public page, applications, admin, and creator portal. Vyral does not host those pages. `BrandAffiliateInvite` is not used.
 
-Inspired by a Lush Hair–style invite UX: the brand app keeps invite + application records; Vyral is used for OAuth, org read, webhooks, creators, links, orders, analytics, KYC, and payouts.
+This sample Worker is branded **Acme SaaS**. The brand app keeps invite and application records; Vyral is used for OAuth, organization read, webhooks, creators, links, orders, analytics, KYC, and payouts.
 
 ## Routes
 

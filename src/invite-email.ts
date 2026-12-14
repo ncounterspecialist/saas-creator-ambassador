@@ -7,7 +7,7 @@ export type EmailMessage = {
   html: string;
 };
 
-const BRAND = 'Lush Hair Africa';
+const BRAND = 'Acme SaaS';
 const PROGRAM = 'Brand Invite Demo';
 const VYRAL_URL = 'https://vyral.co.in';
 

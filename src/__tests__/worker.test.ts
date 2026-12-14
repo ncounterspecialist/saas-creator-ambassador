@@ -6,7 +6,7 @@ import { handleSaasCreatorAmbassadorAppRequest } from '../worker.js';
 
 const env = {
   VYRAL_HOST: 'https://vyral.co.in',
-  ADMIN_EMAIL: 'team@lushhair.example',
+  ADMIN_EMAIL: 'team@acmesaas.example',
   ADMIN_PASSWORD: 'a-long-admin-password',
 };
 

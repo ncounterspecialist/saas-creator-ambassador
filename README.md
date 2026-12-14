@@ -2,7 +2,7 @@
 
 **Product:** Vyral Platform — creator ambassador program  
 **Audience:** Partner product + engineering (existing **web app** and **mobile apps**)  
-**Reference sample:** this repo (Cloudflare Worker demo branded as *Lush Hair Africa*)  
+**Reference sample:** this repo (Cloudflare Worker demo branded as *Acme SaaS*)  
 **Platform docs:** <a href="https://vyral.co.in/platform/INTEGRATION.md" target="_blank" rel="noopener noreferrer">Integration guide</a> · <a href="https://vyral.co.in/api/platform/openapi" target="_blank" rel="noopener noreferrer">OpenAPI</a> · <a href="https://vyral.co.in/platform/docs" target="_blank" rel="noopener noreferrer">Docs hub</a>
 
 **Creator journey (end-to-end, web + mobile):** <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/docs/CREATOR_JOURNEY.md" target="_blank" rel="noopener noreferrer">docs/CREATOR_JOURNEY.md</a>  

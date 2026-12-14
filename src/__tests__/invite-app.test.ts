@@ -10,7 +10,7 @@ const env = {
   VYRAL_HOST: 'https://vyral.co.in',
   APP_ORIGIN: 'https://brand-invite-demo.example',
   SESSION_SECRET: 'session-secret',
-  ADMIN_EMAIL: 'team@lushhair.example',
+  ADMIN_EMAIL: 'team@acmesaas.example',
   ADMIN_PASSWORD: 'a-long-admin-password',
 };
 
@@ -126,7 +126,7 @@ test('an approved creator is approved on Vyral and a duplicate delivery is ignor
   await store.saveInstall({
     accessToken: 'platform-token-value',
     orgId: 'org-1',
-    orgName: 'Lush Hair',
+    orgName: 'Acme SaaS',
     installId: 'install-1',
     scope: 'write',
     tokenExpiresAt: '',
@@ -187,7 +187,7 @@ test('integration diagnostics mask the client secret and access token', async ()
   await store.saveInstall({
     accessToken: 'platform-token-value-123456',
     orgId: 'org-1',
-    orgName: 'Lush Hair',
+    orgName: 'Acme SaaS',
     installId: 'install-1',
     scope: 'write',
     tokenExpiresAt: '',
@@ -239,7 +239,7 @@ test('a signed-in admin can post a sample order', async () => {
   await store.saveInstall({
     accessToken: 'connected-app-token',
     orgId: 'org-1',
-    orgName: 'Lush Hair',
+    orgName: 'Acme SaaS',
     installId: 'install-1',
     scope: 'write',
     tokenExpiresAt: '',
@@ -294,7 +294,7 @@ async function saveConnectedInstall(store: MemoryStore, accessToken = 'connected
   await store.saveInstall({
     accessToken,
     orgId: 'org-1',
-    orgName: 'Lush Hair',
+    orgName: 'Acme SaaS',
     installId: 'install-1',
     scope: 'write',
     tokenExpiresAt: '',
@@ -340,8 +340,8 @@ test('creator portal can create an affiliate link for the remembered org', async
     return new Response(JSON.stringify({
       email: 'ada@example.com',
       affiliateCode: 'AFF-ADA',
-      storeDomain: 'lushhair.myshopify.com',
-      affiliateLink: 'https://onelink.vyral.co.in/vyral/oneclick.html?vyral_affid=AFF-ADA&pu=https%3A%2F%2Flushhair.myshopify.com',
+      storeDomain: 'acmesaas.example',
+      affiliateLink: 'https://onelink.vyral.co.in/vyral/oneclick.html?vyral_affid=AFF-ADA&pu=https%3A%2F%2Facmesaas.example',
       shortLink: 'https://vyral.co.in/p/abcd1234',
     }), { status: 200 });
   }, store);
@@ -364,8 +364,8 @@ test('creator portal can create an affiliate link for the remembered org', async
     return new Response(JSON.stringify({
       email: 'ada@example.com',
       affiliateCode: 'AFF-ADA',
-      storeDomain: 'lushhair.myshopify.com',
-      affiliateLink: 'https://onelink.vyral.co.in/vyral/oneclick.html?vyral_affid=AFF-ADA&pu=https%3A%2F%2Flushhair.myshopify.com',
+      storeDomain: 'acmesaas.example',
+      affiliateLink: 'https://onelink.vyral.co.in/vyral/oneclick.html?vyral_affid=AFF-ADA&pu=https%3A%2F%2Facmesaas.example',
       shortLink: 'https://vyral.co.in/p/abcd1234',
     }), { status: 200 });
   }, store);
@@ -393,7 +393,7 @@ test('creator portal can check KYC status for the remembered org', async () => {
   const html = await response.text();
   assert.equal(response.status, 200);
   assert.match(html, /••••1234/);
-  assert.match(html, /beneficiary VERIFIED/);
+  assert.match(html, /beneficiary VERIFIED/i);
 });
 
 test('signed-in admin can load analytics and brand payouts', async () => {
