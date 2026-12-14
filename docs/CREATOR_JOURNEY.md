@@ -159,18 +159,25 @@ Creators should **not** strip query params or replace the short link with a bare
 **Fan journey (not the creator UI, but creators need to understand it):**
 
 1. Fan opens `shortLink`.
-2. Vyral short link → onelink tracker → brand site/app.
-3. Destination is tagged with the creator’s **`affiliateCode`** (this is what pays them).
-4. Also carries UTMs (`utm_source=vyral`, `utm_medium=ambassador`, `utm_campaign={code}`) for analytics only.
+2. Vyral short link → brand site/app.
+3. Landing carries **UTM params** (this is what your product should read):
+
+| Param | Value |
+|---|---|
+| `utm_source` | `vyral` |
+| `utm_medium` | `ambassador` |
+| `utm_campaign` | creator’s affiliate code |
 
 | Landing | Your product must |
 |---|---|
-| Brand **website** | Read the affiliate tracking code from the landing URL / Vyral redirect, store cookie/session |
-| Brand **mobile app** (if fan lands in-app) | Read deep link / universal link / install referrer carrying the affiliate code; store until purchase |
+| Brand **website** | Read and store UTMs (especially `utm_campaign`) in cookie/session |
+| Brand **mobile app** (if fan lands in-app) | Preserve UTM query params from deep link / universal link / install referrer until purchase |
+
+Partners care about **UTMs only** on the landing. Use `utm_campaign` later as `affiliateCode` when posting the paid order.
 
 **Creator UX:** optional “Clicks” on home (from `GET .../analytics/creator` → `clickCount`).
 
-**Exit:** Fan’s session is tagged with the creator’s code.
+**Exit:** Fan’s session holds the UTM set (creator keyed by `utm_campaign`).
 
 ---
 
@@ -261,9 +268,10 @@ Creator          Brand admin         Your BFF              Vyral Platform       
    |<-- shortLink ----|<-----------------|                       |                  |
    |-- share shortLink ----------------------------------------------------------->|
    |                  |                  |                       |<-- open shortLink|
-   |                  |                  |                       |-- redirect + affiliate code
+   |                  |                  |                       |-- redirect + UTMs
    |                  |                  |<-- paid webhook ------| (your billing)   |
-   |                  |                  |-- POST /store-orders ->|                  |
+   |                  |                  |-- POST /store-orders  |                  |
+   |                  |                  |   (affiliateCode=utm_campaign) ->|     |
    |-- open earnings ->                  |-- GET payouts/analytics -->|             |
    |-- submit KYC ---->                  |-- POST /creators/kyc ->|                  |
 ```
@@ -277,7 +285,7 @@ Creator          Brand admin         Your BFF              Vyral Platform       
 - [ ] My link: show `shortLink`, copy, system share  
 - [ ] Earnings / payout history  
 - [ ] KYC / bank status (masked)  
-- [ ] Deep link handler if the **fan** can land in the same app with the affiliate tracking code  
+- [ ] Deep link handler if the **fan** can land in the same app — preserve UTMs (`utm_campaign`)  
 
 ## What the creator never does
 

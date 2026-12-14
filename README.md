@@ -41,9 +41,9 @@ This repo is a **reference Worker** that implements those Platform calls end-to-
 
 - Replacing your payment gateway or subscription billing.
 - Hosting your creator portal on `vyral.co.in`.
-- Using UTMs as payout truth (UTMs are analytics-only).
 - OAuth `refresh_token` grant (use `/oauth/token/renew` while the access token is valid).
 - Shipping this Worker as your production app (it is a sample).
+- Teaching partners Vyral-internal click params — on the landing you only need **UTMs**.
 
 ---
 
@@ -89,12 +89,17 @@ Attribution answers: *which creator drove this conversion?*
    - `affiliateLink` — onelink tracker under the short link  
    - `storeDomain` — your brand domain (SAAS store integration)
 4. Creator shares **`shortLink`** (web or mobile share sheet).
-5. Visitor opens short link → onelink → your site/app with:
-   - Creator **`affiliateCode`** on the landing (payout attribution)  
-   - `utm_source=vyral`, `utm_medium=ambassador`, `utm_campaign={affiliateCode}` ← analytics only
-6. **Web:** capture the affiliate code on first landing; store in first-party cookie / local storage.  
-   **Mobile:** read deep link / universal link / install referrer / deferred deep link; store the affiliate code in secure prefs until conversion.
-7. On **paid** conversion, your backend:
+5. Visitor opens short link → lands on your site/app with **UTM params only** (what your product should read):
+
+| Param | Value |
+|---|---|
+| `utm_source` | `vyral` |
+| `utm_medium` | `ambassador` |
+| `utm_campaign` | the creator’s `affiliateCode` |
+
+6. **Web:** persist those UTMs (especially `utm_campaign`) in a first-party cookie / local storage.  
+   **Mobile:** same via universal link / App Link / install referrer / deferred deep link query string.
+7. On **paid** conversion, your backend posts the order to Vyral. Use **`utm_campaign` as `affiliateCode`**:
 
 ```http
 POST /api/platform/v1/store-orders
@@ -106,21 +111,19 @@ Content-Type: application/json
   "amount": 1999,
   "currency": "INR",
   "status": "paid",
-  "affiliateCode": "…",
+  "affiliateCode": "<utm_campaign from the session>",
   "commission": 200
 }
 ```
 
 8. Also post `status: "refunded"` | `"cancelled"` when those events happen.
 
-### 5.2 Rule of thumb
+### 5.2 What partners care about on the landing
 
-| Signal | Use for |
-|---|---|
-| `affiliateCode` (from the shared short link / landing) | **Payout attribution** |
-| `utm_*` | Analytics / campaign reporting only |
+**UTMs only.** Wire your analytics and session stitching to `utm_source` / `utm_medium` / `utm_campaign`.  
+`utm_campaign` is the creator key you send back as `affiliateCode` on `store-orders`.
 
-Do **not** invent your own tracking URLs. Always use Platform `shortLink` / `affiliateLink`.
+Do **not** invent your own tracking URLs. Always give creators Platform `shortLink` / `affiliateLink` so those UTMs are stamped for you.
 
 ---
 
@@ -184,11 +187,11 @@ When a creator is approved in your product (web or mobile apply flow):
 
 | Surface | Capture |
 |---|---|
-| Web | Capture affiliate code on first hit; first-party cookie (SameSite=Lax), 30d+ TTL aligned with your attribution window |
-| Mobile | Universal Links / App Links / Play Install Referrer / deferred deep link carrying the affiliate code; store until first paid conversion |
-| Cross-device | Prefer email/login stitching: if user later signs in, bind stored code to account on your server |
+| Web | Capture UTMs on first hit (`utm_campaign` especially); first-party cookie (SameSite=Lax), 30d+ TTL |
+| Mobile | Universal Links / App Links / Play Install Referrer / deferred deep link — keep the UTM query params until first paid conversion |
+| Cross-device | Prefer email/login stitching: bind stored `utm_campaign` to the account on your server |
 
-Your checkout must read the stored code when creating the order payload for Step 6.
+Your checkout must read stored **`utm_campaign`** → send as `affiliateCode` on `store-orders`.
 
 ### Step 6 — Record orders (backend only)
 
@@ -252,7 +255,7 @@ Mobile does not receive Vyral webhooks directly.
 - My link + system share sheet  
 - Earnings / payout history  
 - KYC form  
-- Deep link handler for the affiliate tracking code when the app is the landing surface  
+- Deep link handler that preserves UTMs when the app is the landing surface  
 
 ### Mobile (brand) — optional later
 
@@ -288,7 +291,7 @@ Run the sample locally to learn the Platform contract, then reimplement against 
 - [ ] Brand completes OAuth from **web admin**; `GET /org` succeeds.  
 - [ ] Mobile never embeds `client_secret` or Platform access token.  
 - [ ] Creator (web + mobile) can display and share `shortLink`.  
-- [ ] Web cookie + mobile deep link both persist the affiliate code until conversion.  
+- [ ] Web cookie + mobile deep link both persist UTMs (`utm_campaign`) until conversion.  
 - [ ] Paid order appears in analytics + creator payouts.  
 - [ ] Refunded order updates reporting.  
 - [ ] KYC write/read works from web and mobile via BFF.  
