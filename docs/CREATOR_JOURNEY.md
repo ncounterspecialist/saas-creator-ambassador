@@ -30,6 +30,8 @@ Brands can run ambassador **controls in Vyral** without building every admin scr
 
 Creators still use **your** web/mobile app for daily link/share/earnings. The Vyral brand dashboard is for **brand operators** to configure the program and, if they choose DASHBOARD mode, approve creators inside Vyral.
 
+**Full brand-facing setup order (B1–B11):** see the [Brand-facing steps](../README.md#brand-facing-steps-what-you-do-on-vyral--in-your-product) section in the README — store registration alone is not enough; brands still need Platform app credentials, Connect Vyral, and an ACTIVE ambassador program before creators can go live.
+
 ---
 
 ## Journey map (happy path)

@@ -10,6 +10,49 @@ Gated: apply → approve → short link → … · Open access: no invite/apply 
 
 Brand operators can also use the **Vyral brand dashboard** (`/brand/ambassador`, program settings, `/brand/dashboard`) for program controls and approvals when partnership mode is `DASHBOARD`.
 
+**Brand-facing setup checklist** (what the brand must do before / during integration): [§ Brand-facing steps](#brand-facing-steps-what-you-do-on-vyral--in-your-product) below.
+
+---
+
+## Brand-facing steps (what you do on Vyral + in your product)
+
+Registering the SAAS store alone is **not** enough. Work through these in order. Steps marked **Vyral** are in the Vyral brand UI; **Your product** are in your web/mobile app or this sample Worker.
+
+| # | Step | Where | Done when |
+|---|---|---|---|
+| **B1** | Brand account exists (email login, brand org, enterprise profile) | **Vyral** sign-up / onboarding | You can open `/brand/settings` |
+| **B2** | Ask Vyral ops to register your SAAS store *(or confirm it’s done)* | Vyral admin `/admin/brands/register` | Store domain live as `SAAS` (e.g. `headroomapp.ai`) |
+| **B3** | Create a **Platform app** → copy `client_id` + `client_secret` | **Vyral** → Brand → **Settings** → **Platform apps** → **Create app** | Credentials copied; redirect URI(s) set; scopes `read` + `write` |
+| **B4** | Store credentials on your **server only** | **Your product** (or sample `/admin/integration`) | Secret never in mobile, git, or Slack |
+| **B5** | **Connect Vyral** (OAuth install) | **Your product** admin “Connect Vyral” (uses B3) | `GET /api/platform/v1/org` returns your org |
+| **B6** | Register / activate **ambassador program** | **Vyral** `/brand/ambassador` → Program **or** your admin via Platform API | Program `ACTIVE` with terms + drives |
+| **B7** | Choose how creators join | **Your product** | Gated apply **or** open access (“Get my link” for everyone eligible) |
+| **B8** | Choose where applications are approved *(if gated)* | **Vyral** partnership approval mode | `DASHBOARD` = approve in Vyral `/brand/dashboard` · `PLATFORM` = webhooks to your admin |
+| **B9** | Ship creator UX | **Your product** web + mobile | Short link, share, stats, earnings, KYC |
+| **B10** | Capture UTMs on landing + post paid orders | **Your product** backend | `utm_campaign` → `affiliateCode` on `store-orders` |
+| **B11** | (Optional) Register webhooks | **Your product** + Platform `PUT /webhooks` | Enable mode `PLATFORM` if you approve in-app |
+
+### After B2 only (“store registered”)
+
+You are **not** integration-ready yet. You still need **B3–B6** at minimum (credentials → Connect → program), then **B7–B10** for a live creator loop.
+
+### Brand checklist (print / ticket)
+
+- [ ] **B1** Brand login works on Vyral  
+- [ ] **B2** SAAS `StoreIntegration` confirmed for your domain  
+- [ ] **B3** Platform app created; Client ID + secret saved in vault  
+- [ ] **B4** Secret never shared with creators or client apps  
+- [ ] **B5** Connect Vyral succeeded; org verified  
+- [ ] **B6** Ambassador program ACTIVE  
+- [ ] **B7** Join path chosen (apply vs open access)  
+- [ ] **B8** Approval mode chosen (Vyral dashboard vs your app)  
+- [ ] **B9** Creator can get and share `shortLink` (web and/or mobile)  
+- [ ] **B10** Test paid order appears in `/brand/ambassador` payouts / analytics  
+- [ ] **B11** Webhooks verified (only if `PLATFORM` mode)  
+
+Detailed UI clicks for **B3**: [Step 0b](#step-0b--get-client_id-and-client_secret-vyral-brand-settings).  
+Engineering detail for **B5–B11**: [§ 7 Step-by-step integration](#7-step-by-step-integration).
+
 ---
 
 ## 1. Purpose
