@@ -3,14 +3,14 @@
 **Product:** Vyral Platform — creator ambassador program  
 **Audience:** Partner product + engineering (existing **web app** and **mobile apps**)  
 **Reference sample:** this repo (Cloudflare Worker demo branded as *Lush Hair Africa*)  
-**Platform docs:** [Integration guide](https://vyral.co.in/platform/INTEGRATION.md) · [OpenAPI](https://vyral.co.in/api/platform/openapi) · [Docs hub](https://vyral.co.in/platform/docs)
+**Platform docs:** <a href="https://vyral.co.in/platform/INTEGRATION.md" target="_blank" rel="noopener noreferrer">Integration guide</a> · <a href="https://vyral.co.in/api/platform/openapi" target="_blank" rel="noopener noreferrer">OpenAPI</a> · <a href="https://vyral.co.in/platform/docs" target="_blank" rel="noopener noreferrer">Docs hub</a>
 
-**Creator journey (end-to-end, web + mobile):** [docs/CREATOR_JOURNEY.md](./docs/CREATOR_JOURNEY.md)  
+**Creator journey (end-to-end, web + mobile):** <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/docs/CREATOR_JOURNEY.md" target="_blank" rel="noopener noreferrer">docs/CREATOR_JOURNEY.md</a>  
 Gated: apply → approve → short link → … · Open access: no invite/apply — eligible users go straight to **Get my link**.  
 
 Brand operators can also use the **Vyral brand dashboard** (`/brand/ambassador`, program settings, `/brand/dashboard`) for program controls and approvals when partnership mode is `DASHBOARD`.
 
-**Brand-facing setup checklist** (what the brand must do before / during integration): [§ Brand-facing steps](#brand-facing-steps-what-you-do-on-vyral--in-your-product) below.
+**Brand-facing setup checklist** (what the brand must do before / during integration): <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/README.md#brand-facing-steps-what-you-do-on-vyral--in-your-product" target="_blank" rel="noopener noreferrer">§ Brand-facing steps</a>.
 
 ---
 
@@ -52,8 +52,8 @@ You are **not** integration-ready yet. You still need **B3–B6** at minimum (cr
 - [ ] **B11** Month-end reconciliation process defined (billing vs Vyral analytics)  
 - [ ] **B12** Webhooks verified (only if `PLATFORM` mode)  
 
-Detailed UI clicks for **B3**: [Step 0b](#step-0b--get-client_id-and-client_secret-vyral-brand-settings).  
-Engineering detail for **B5–B12**: [§ 7 Step-by-step integration](#7-step-by-step-integration).
+Detailed UI clicks for **B3**: <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/README.md#step-0b--get-client_id-and-client_secret-vyral-brand-settings" target="_blank" rel="noopener noreferrer">Step 0b</a>.  
+Engineering detail for **B5–B12**: <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/README.md#7-step-by-step-integration" target="_blank" rel="noopener noreferrer">§ 7 Step-by-step integration</a>.
 
 ---
 
@@ -202,8 +202,8 @@ Dates `from` / `to` are **Asia/Kolkata** calendar days (`YYYY-MM-DD`).
 Brand operators create the OAuth app themselves in Vyral (no need to wait for a Vyral engineer to email secrets).
 
 1. Sign in to Vyral as the **brand** (same org that owns the SAAS store).
-2. Open **Brand → Settings**: `https://vyral.co.in/brand/settings`  
-   (development: `https://development.vyral.co.in/brand/settings`).
+2. Open **Brand → Settings**: <a href="https://vyral.co.in/brand/settings" target="_blank" rel="noopener noreferrer">https://vyral.co.in/brand/settings</a>  
+   (development: <a href="https://development.vyral.co.in/brand/settings" target="_blank" rel="noopener noreferrer">https://development.vyral.co.in/brand/settings</a>).
 3. Scroll to the **Platform apps** section (`PlatformOAuthAppsSettings`).
 4. Click **Create app**.
 5. Fill in:
@@ -287,7 +287,7 @@ A renewal that is charged in your billing system but not posted to Vyral will no
 
 Before treating commissions as final for a calendar month, compare Vyral analytics and payout rows for that range with your billing export of paid invoices. Post any missing periods, then proceed with creator payouts from the reconciled ledger.
 
-Reference: [Platform INTEGRATION.md — Store orders](https://vyral.co.in/platform/INTEGRATION.md).
+Reference: <a href="https://vyral.co.in/platform/INTEGRATION.md" target="_blank" rel="noopener noreferrer">Platform INTEGRATION.md — Store orders</a>.
 
 ### Step 7 — Analytics & posts
 
@@ -422,7 +422,7 @@ npx wrangler secret put ADMIN_PASSWORD
 npm run dev
 ```
 
-Secrets are **never** committed. See [DEBUG.md](./DEBUG.md) and [CI.md](./CI.md).  
+Secrets are **never** committed. See <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/DEBUG.md" target="_blank" rel="noopener noreferrer">DEBUG.md</a> and <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/CI.md" target="_blank" rel="noopener noreferrer">CI.md</a>.  
 Platform credentials come from Vyral **Brand → Settings → Platform apps** (Step 0b); paste them into the sample admin UI (**Vyral connection**) — stored in D1, not git.
 
 **OAuth `redirect_uri`:** Worker origin only (no `/callback`).  
@@ -432,9 +432,10 @@ Platform credentials come from Vyral **Brand → Settings → Platform apps** (S
 
 ## 13. References
 
-- https://vyral.co.in/platform/INTEGRATION.md  
-- https://vyral.co.in/platform/docs  
-- https://vyral.co.in/platform/docs/reference  
-- https://vyral.co.in/api/platform/openapi  
+- <a href="https://vyral.co.in/platform/INTEGRATION.md" target="_blank" rel="noopener noreferrer">https://vyral.co.in/platform/INTEGRATION.md</a>  
+- <a href="https://vyral.co.in/platform/docs" target="_blank" rel="noopener noreferrer">https://vyral.co.in/platform/docs</a>  
+- <a href="https://vyral.co.in/platform/docs/reference" target="_blank" rel="noopener noreferrer">https://vyral.co.in/platform/docs/reference</a>  
+- <a href="https://vyral.co.in/api/platform/openapi" target="_blank" rel="noopener noreferrer">https://vyral.co.in/api/platform/openapi</a>  
+- <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/docs/CREATOR_JOURNEY.md" target="_blank" rel="noopener noreferrer">Creator journey</a>  
 
 If this PRD and OpenAPI disagree on a field shape, **trust OpenAPI**.

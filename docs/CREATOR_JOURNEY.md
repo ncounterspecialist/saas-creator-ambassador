@@ -14,7 +14,7 @@ Brand admin / BFF steps are noted only where the creator depends on them.
 | Your **backend / BFF** | Server | Only caller of Vyral Platform (`client_secret` + access token) |
 | This sample Worker | Demo | Reference UI for the same journey (`/apply`, `/creator/*`) |
 
-Platform contract: https://vyral.co.in/platform/INTEGRATION.md
+Platform contract: <a href="https://vyral.co.in/platform/INTEGRATION.md" target="_blank" rel="noopener noreferrer">https://vyral.co.in/platform/INTEGRATION.md</a>
 
 ### Vyral brand dashboard (controls)
 
@@ -22,15 +22,15 @@ Brands can run ambassador **controls in Vyral** without building every admin scr
 
 | Control | Where in Vyral | Notes |
 |---|---|---|
-| **Platform `client_id` / `client_secret`** | `/brand/settings` → **Platform apps** → **Create app** | Copy Client ID + reveal Client secret; set redirect URIs (Worker = origin, no `/callback`). See README Step 0b. **Never share `client_secret`** — leak allows forged `store-orders` / fake sales & payout distortion. |
-| Ambassador program (name, terms, ACTIVE/PAUSED, drives) | `/brand/settings` → ambassador program · `/brand/ambassador` → **Program** tab | Same program Platform `POST /ambassador-programs` updates |
-| Creators, performance, posts, payouts | `/brand/ambassador` | Tabs for overview, creators, performance, posts, payouts; filter by creator email |
-| Partnership / application decisions | `/brand/dashboard` (and related partnership UIs) | Used when approval mode is **DASHBOARD** |
+| **Platform `client_id` / `client_secret`** | <a href="https://vyral.co.in/brand/settings" target="_blank" rel="noopener noreferrer">Brand Settings</a> → **Platform apps** → **Create app** | Copy Client ID + reveal Client secret; set redirect URIs (Worker = origin, no `/callback`). See README Step 0b. **Never share `client_secret`**. |
+| Ambassador program (name, terms, ACTIVE/PAUSED, drives) | <a href="https://vyral.co.in/brand/settings" target="_blank" rel="noopener noreferrer">Brand Settings</a> → ambassador program · <a href="https://vyral.co.in/brand/ambassador" target="_blank" rel="noopener noreferrer">Ambassador</a> → **Program** tab | Same program Platform `POST /ambassador-programs` updates |
+| Creators, performance, posts, payouts | <a href="https://vyral.co.in/brand/ambassador" target="_blank" rel="noopener noreferrer">https://vyral.co.in/brand/ambassador</a> | Tabs for overview, creators, performance, posts, payouts; filter by creator email |
+| Partnership / application decisions | <a href="https://vyral.co.in/brand/dashboard" target="_blank" rel="noopener noreferrer">https://vyral.co.in/brand/dashboard</a> | Used when approval mode is **DASHBOARD** |
 | Where new applications are decided | Platform `partnership-approval-mode` | **`DASHBOARD`** = handle in Vyral brand dashboard (webhook deliveries off). **`PLATFORM`** = send `partnership_request.created` to your app webhook so *your* admin (or sample Worker) decides |
 
 Creators still use **your** web/mobile app for daily link/share/earnings. The Vyral brand dashboard is for **brand operators** to configure the program and, if they choose DASHBOARD mode, approve creators inside Vyral.
 
-**Full brand-facing setup order (B1–B11):** see the [Brand-facing steps](../README.md#brand-facing-steps-what-you-do-on-vyral--in-your-product) section in the README — store registration alone is not enough; brands still need Platform app credentials, Connect Vyral, and an ACTIVE ambassador program before creators can go live.
+**Full brand-facing setup order (B1–B12):** see the <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/README.md#brand-facing-steps-what-you-do-on-vyral--in-your-product" target="_blank" rel="noopener noreferrer">Brand-facing steps</a> section in the README — store registration alone is not enough; brands still need Platform app credentials, Connect Vyral, and an ACTIVE ambassador program before creators can go live.
 
 ---
 
@@ -311,6 +311,6 @@ Creator          Brand admin         Your BFF              Vyral Platform       
 
 ## Related
 
-- Integration PRD (web + mobile architecture): [README.md](../README.md)  
-- Sample Worker debug routes: [DEBUG.md](../DEBUG.md)  
-- Platform API: https://vyral.co.in/platform/INTEGRATION.md  
+- Integration PRD (web + mobile architecture): <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a>  
+- Sample Worker debug routes: <a href="https://github.com/ncounterspecialist/saas-creator-ambassador/blob/main/DEBUG.md" target="_blank" rel="noopener noreferrer">DEBUG.md</a>  
+- Platform API: <a href="https://vyral.co.in/platform/INTEGRATION.md" target="_blank" rel="noopener noreferrer">https://vyral.co.in/platform/INTEGRATION.md</a>  
