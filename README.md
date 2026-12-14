@@ -1,97 +1,340 @@
-# SaaS Creator Ambassador (sample app)
+# SaaS Ambassador Integration PRD
 
-Reference **Cloudflare Worker** for a brand that runs its own creator ambassador program on top of the [Vyral Platform API](https://vyral.co.in/platform/INTEGRATION.md).
+**Product:** Vyral Platform — creator ambassador program  
+**Audience:** Partner product + engineering (existing **web app** and **mobile apps**)  
+**Reference sample:** this repo (Cloudflare Worker demo branded as *Lush Hair Africa*)  
+**Platform docs:** [Integration guide](https://vyral.co.in/platform/INTEGRATION.md) · [OpenAPI](https://vyral.co.in/api/platform/openapi) · [Docs hub](https://vyral.co.in/platform/docs)
 
-The brand app owns invite pages, applications, admin, and the creator portal. Vyral is used only for:
+---
 
-- OAuth install
-- Creators + affiliate short links
-- Store orders (attribution)
-- Analytics, posts, KYC, payouts
-- Optional partnership webhooks
+## 1. Purpose
 
-Demo branding in the UI is **Lush Hair Africa** (sample only).
+Add Vyral’s creator ambassador stack into an **existing** product without rewriting checkout or moving the brand UI onto Vyral.
 
-## Docs
-
-| Resource | URL |
+| Your app keeps | Vyral Platform provides |
 |---|---|
-| Platform integration guide | https://vyral.co.in/platform/INTEGRATION.md |
-| Docs hub | https://vyral.co.in/platform/docs |
-| OpenAPI | https://vyral.co.in/api/platform/openapi |
-| This sample (debug notes) | [DEBUG.md](./DEBUG.md) |
+| Web + mobile UX | OAuth install on the brand org |
+| Creator invite / apply / admin | Brand-scoped creators |
+| Session, auth, billing | Affiliate `shortLink` + tracker |
+| Order / subscription source of truth | Order attribution + commission rows |
+| Push / email to users | Analytics, posts, KYC, payouts APIs |
+| | Optional partnership webhooks |
 
-## Prerequisites
+This repo is a **reference Worker** that implements those Platform calls end-to-end. Copy the flows into your web backend and mobile clients — do not require creators to use this Worker in production.
 
-1. Cloudflare account + Wrangler
-2. Vyral Platform app credentials (`client_id`, `client_secret`) from Vyral
-3. A brand org on Vyral with a **SAAS** `StoreIntegration` for your domain
+---
 
-## Quick start
+## 2. Goals
+
+1. Brand admin connects Vyral once (OAuth); every API call is org-scoped by the access token.
+2. Creators (web or mobile) get a shareable **`shortLink`**; clicks and paid conversions attribute to them.
+3. Your backend posts paid/refunded orders with `affiliateCode` + `commission`.
+4. Web admin + mobile creator surfaces show analytics, earnings, KYC, payouts.
+5. Optional: approve creator applications inside your app via webhooks.
+
+## 3. Non-goals (v1)
+
+- Replacing your payment gateway or subscription billing.
+- Hosting your creator portal on `vyral.co.in`.
+- Using UTMs as payout truth (UTMs are analytics-only).
+- OAuth `refresh_token` grant (use `/oauth/token/renew` while the access token is valid).
+- Shipping this Worker as your production app (it is a sample).
+
+---
+
+## 4. Architecture (web + mobile)
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Your product                                               │
+│  ┌──────────────┐  ┌──────────────┐  ┌───────────────────┐ │
+│  │ Web (admin / │  │ iOS / Android│  │ Your API / BFF    │ │
+│  │  creator UI) │  │  creator app │  │ (only place with  │ │
+│  └──────┬───────┘  └──────┬───────┘  │  client_secret +  │ │
+│         │                 │          │  access_token)    │ │
+│         └────────┬────────┘          └─────────┬─────────┘ │
+│                  │ HTTPS (your session)          │ Bearer    │
+└──────────────────┼───────────────────────────────┼───────────┘
+                   │                               │
+                   ▼                               ▼
+            Your auth                          Vyral Platform
+                                            /api/platform/*
+```
+
+**Rules**
+
+1. Call **only** `/api/platform/*` with Platform access tokens.
+2. **`client_secret`, install `access_token`, and webhook `signingSecret` stay on your server** — never in web JS bundles, mobile apps, or public repos.
+3. Organization context comes from the token — do not send an org id header.
+4. Mobile and web UIs talk to **your** API; your API talks to Vyral.
+
+---
+
+## 5. How attribution works
+
+Attribution answers: *which creator drove this conversion?*
+
+### 5.1 Path
+
+1. Your backend creates a brand-scoped creator (`POST /api/platform/v1/creators` `{ email }`).
+2. Your backend creates an affiliate link (`POST /api/platform/v1/affiliate-links` `{ email }`).
+3. Response includes:
+   - `affiliateCode` — tracking id  
+   - `shortLink` — `https://vyral.co.in/p/…` (what creators share)  
+   - `affiliateLink` — onelink tracker under the short link  
+   - `storeDomain` — your brand domain (SAAS store integration)
+4. Creator shares **`shortLink`** (web or mobile share sheet).
+5. Visitor opens short link → onelink → your site/app with:
+   - **`vyral_affid={affiliateCode}`** ← payout attribution  
+   - `utm_source=vyral`, `utm_medium=ambassador`, `utm_campaign={affiliateCode}` ← analytics only
+6. **Web:** read `vyral_affid` on first landing; store in first-party cookie / local storage.  
+   **Mobile:** read deep link / universal link / install referrer / deferred deep link; store in secure prefs until conversion.
+7. On **paid** conversion, your backend:
+
+```http
+POST /api/platform/v1/store-orders
+Authorization: Bearer {access_token}
+Content-Type: application/json
+
+{
+  "orderId": "your-idempotent-id",
+  "amount": 1999,
+  "currency": "INR",
+  "status": "paid",
+  "affiliateCode": "…",
+  "commission": 200
+}
+```
+
+8. Also post `status: "refunded"` | `"cancelled"` when those events happen.
+
+### 5.2 Rule of thumb
+
+| Signal | Use for |
+|---|---|
+| `affiliateCode` / `vyral_affid` | **Payout attribution** |
+| `utm_*` | Analytics / campaign reporting only |
+
+Do **not** invent your own tracking URLs. Always use Platform `shortLink` / `affiliateLink`.
+
+---
+
+## 6. How payouts work
+
+1. Register an **ambassador program** (`POST /api/platform/v1/ambassador-programs`) — required for settlement context (`ACTIVE` / `PAUSED`, `terms`, `drives`).
+2. You calculate **commission** in your product (%, flat, tier) and send it on each `store-orders` call.
+3. Vyral stores attributed payout rows for reporting.
+4. **Creator mobile/web:** `GET /api/platform/v1/creators/payouts?email=&from=&to=` (via your BFF).
+5. **Brand admin web:** `GET /api/platform/v1/payouts?from=&to=`.
+6. Before bank payouts: `POST /api/platform/v1/creators/kyc` (bank fields); `GET .../kyc` for `hasBankDetails`, `bankAccountLast4`, beneficiary status.
+7. Customer payment still happens on **your** gateway. Vyral is not the customer PSP.
+
+Dates `from` / `to` are **Asia/Kolkata** calendar days (`YYYY-MM-DD`).
+
+---
+
+## 7. Step-by-step integration
+
+### Step 0 — Vyral prerequisites
+
+1. Brand user exists on Vyral (email + brand org + enterprise profile).
+2. Admin registers SAAS store: Vyral admin **`/admin/brands/register`**  
+   - `storeDomain` e.g. `headroomapp.ai` (no `https://`)  
+   - `storeType`: `SAAS`  
+   - `planId` required  
+3. Vyral issues Platform `client_id` / `client_secret`; you register **redirect URI(s)** for web admin Connect.
+
+### Step 1 — Server: OAuth install (web admin)
+
+1. Admin clicks **Connect Vyral** in your web settings.
+2. Browser → `{HOST}/oauth/authorize?response_type=code&client_id&redirect_uri&scope=write&state`.
+3. Your **server** exchanges the code:
+
+`POST /api/platform/oauth/token` with `client_secret` (never from mobile).
+
+4. Persist `access_token`, `org_id`, `install_id` in your vault / DB.
+5. Verify `GET /api/platform/v1/org`.
+6. Renew: `POST /api/platform/oauth/token/renew`. Disconnect: `/oauth/revoke`.
+
+**Mobile apps do not run OAuth for the brand install.** Only your web admin (or trusted server) does.
+
+### Step 2 — Ambassador program
+
+`POST /api/platform/v1/ambassador-programs` from your admin API. Expose ACTIVE/PAUSED in web admin.
+
+### Step 3 — Creators
+
+When a creator is approved in your product (web or mobile apply flow):
+
+- Your BFF: `POST /api/platform/v1/creators` `{ email }` (idempotent).
+- Store `creatorOrgId` if useful; **email** is the key for most Platform APIs.
+
+### Step 4 — Affiliate links
+
+- BFF: `POST` / `GET /api/platform/v1/affiliate-links?email=`.
+- **Web creator UI** and **mobile creator screen:** show `shortLink`, native share sheet on mobile.
+- Keep `affiliateCode` server-side for order posting.
+
+### Step 5 — Capture affiliate (web + mobile)
+
+| Surface | Capture |
+|---|---|
+| Web | Query `vyral_affid` on first hit; first-party cookie (SameSite=Lax), 30d+ TTL aligned with your attribution window |
+| Mobile | Universal Links / App Links / Play Install Referrer / deferred deep link carrying `vyral_affid`; store until first paid conversion |
+| Cross-device | Prefer email/login stitching: if user later signs in, bind stored code to account on your server |
+
+Your checkout must read the stored code when creating the order payload for Step 6.
+
+### Step 6 — Record orders (backend only)
+
+Hook your existing **paid** / **refunded** / **cancelled** webhooks (Stripe, Razorpay, Play Billing, App Store, etc.) → `POST /api/platform/v1/store-orders`.
+
+`orderId` must be idempotent.
+
+### Step 7 — Analytics & posts
+
+| Surface | APIs (via BFF) |
+|---|---|
+| Brand web admin | `analytics/summary`, `analytics/creators`, `social-media-posts` |
+| Creator web + mobile | `analytics/creator?email=&from=&to=` (includes `clickCount`) |
+
+### Step 8 — Payouts & KYC UX
+
+| Surface | Behavior |
+|---|---|
+| Creator mobile/web | Earnings list, bank form → your BFF → Platform KYC + payouts |
+| Brand web | Finance table → brand `payouts` |
+
+Never collect full account numbers in mobile logs; show `bankAccountLast4` only.
+
+### Step 9 — Webhooks (optional)
+
+1. `PUT /api/platform/v1/webhooks` — HTTPS URL on **your server**, events `["partnership_request.created"]`.
+2. Enable: `PUT .../partnership-approval-mode` `{ "newCreatorApprovalMode": "PLATFORM" }`.
+3. Disable deliveries: `"DASHBOARD"` (URL kept).
+4. Verify `X-Vyral-Signature: sha256=<hex>` (HMAC-SHA256 of **raw** body).
+5. Approve/reject: `PUT .../partnership-requests/status`.
+
+Mobile does not receive Vyral webhooks directly.
+
+### Step 10 — Hardening
+
+- All Platform calls from your BFF with `Authorization: Bearer`.
+- Rotate/renew tokens; handle 401/403.
+- Webhook handler returns 2xx quickly; dedupe on `X-Vyral-Delivery-Id`.
+- Mobile attestation / your session auth in front of every BFF route that proxies Vyral.
+
+---
+
+## 8. Surfaces to build
+
+### Web (brand admin)
+
+- Connect / disconnect Vyral  
+- Ambassador program settings  
+- Applications + approve (if webhooks)  
+- Creator list, analytics, brand payouts, sample/debug order (optional)
+
+### Web (creator)
+
+- My short link + share  
+- Stats, earnings, payouts  
+- KYC bank form  
+
+### Mobile (creator) — iOS & Android
+
+- Home stats (clicks / orders / commission)  
+- My link + system share sheet  
+- Earnings / payout history  
+- KYC form  
+- Deep link handler for `vyral_affid` when the app is the landing surface  
+
+### Mobile (brand) — optional later
+
+- Not required for v1; brand ops can stay web-only.
+
+### Your backend
+
+- OAuth token store  
+- Proxy Platform APIs for session-authenticated users  
+- Order paid/refunded → `store-orders`  
+- Webhook endpoint + signature verify  
+
+---
+
+## 9. Mapping to this sample repo
+
+| Your product | Sample Worker route |
+|---|---|
+| Connect Vyral | `/admin/integration` |
+| Creators | `/admin/creators` |
+| Program | `/admin/ambassador-program` |
+| Analytics / payouts | `/admin/analytics`, `/admin/payouts` |
+| Creator link / KYC | `/creator/link`, `/creator/kyc` |
+| Webhook | `POST /api/vyral/webhooks` |
+| Sample order | `/admin/orders` or `POST /process` |
+
+Run the sample locally to learn the Platform contract, then reimplement against your web + mobile stack.
+
+---
+
+## 10. Acceptance criteria
+
+- [ ] Brand completes OAuth from **web admin**; `GET /org` succeeds.  
+- [ ] Mobile never embeds `client_secret` or Platform access token.  
+- [ ] Creator (web + mobile) can display and share `shortLink`.  
+- [ ] Web cookie + mobile deep link both persist `vyral_affid` until conversion.  
+- [ ] Paid order appears in analytics + creator payouts.  
+- [ ] Refunded order updates reporting.  
+- [ ] KYC write/read works from web and mobile via BFF.  
+- [ ] Webhook signature verified; approve works (if enabled).  
+- [ ] No Platform secrets in git, APK/IPA, or frontend bundles.
+
+---
+
+## 11. Milestones
+
+| Milestone | Scope |
+|---|---|
+| **M1** | Server OAuth + token vault + web Connect UI |
+| **M2** | Program + creators + short link on web + mobile share |
+| **M3** | Web + mobile affiliate capture + `store-orders` (attribution live) |
+| **M4** | Analytics + payouts + KYC (web admin + creator mobile) |
+| **M5** | Webhooks + in-app approve (optional) |
+
+---
+
+## 12. Running this sample Worker
 
 ```bash
 npm install
 npx wrangler d1 create saas-creator-ambassador-app-dev
-# paste the database_id into wrangler.jsonc → d1_databases[0].database_id
+# put database_id into wrangler.jsonc
 
 npx wrangler d1 migrations apply saas-creator-ambassador-app-dev --local
 npx wrangler d1 migrations apply saas-creator-ambassador-app-dev --remote
 
-# set secrets (never commit these)
 npx wrangler secret put SESSION_SECRET
 npx wrangler secret put ADMIN_EMAIL
 npx wrangler secret put ADMIN_PASSWORD
 
-# point APP_ORIGIN at your worker URL in wrangler.jsonc
+# set APP_ORIGIN in wrangler.jsonc to your worker URL
 npm run dev
 ```
 
-Production:
+Secrets are **never** committed. See [DEBUG.md](./DEBUG.md) and [CI.md](./CI.md).  
+Platform credentials are entered in the sample admin UI and stored in D1.
 
-```bash
-npx wrangler d1 create saas-creator-ambassador-app-prod
-# set env.production.d1_databases[0].database_id in wrangler.jsonc
+**OAuth `redirect_uri`:** Worker origin only (no `/callback`).  
+**Webhook:** `{APP_ORIGIN}/api/vyral/webhooks`.
 
-npx wrangler d1 migrations apply saas-creator-ambassador-app-prod --remote --env production
-npx wrangler secret put SESSION_SECRET --env production
-npx wrangler secret put ADMIN_EMAIL --env production
-npx wrangler secret put ADMIN_PASSWORD --env production
+---
 
-npm run deploy:prod
-```
+## 13. References
 
-Register the Worker **origin** (no `/callback` path) as the OAuth `redirect_uri` in Vyral. Webhook URL: `{APP_ORIGIN}/api/vyral/webhooks`.
+- https://vyral.co.in/platform/INTEGRATION.md  
+- https://vyral.co.in/platform/docs  
+- https://vyral.co.in/platform/docs/reference  
+- https://vyral.co.in/api/platform/openapi  
 
-## Secrets (Wrangler only)
-
-| Secret | Purpose |
-|---|---|
-| `SESSION_SECRET` | Signs admin session cookies |
-| `ADMIN_EMAIL` | Bootstrap admin email |
-| `ADMIN_PASSWORD` | Bootstrap admin password (hashed at first request) |
-
-Platform `client_id` / `client_secret` are entered in the admin UI (**Vyral connection**) and stored in D1 — not in git.
-
-## Main routes
-
-- `GET /` — public invite (OAuth returns here)
-- `GET /apply` — creator application
-- `GET /auth` — team sign-in
-- `GET /admin/integration` — credentials + Connect Vyral + webhooks
-- `GET /admin/creators` — onboard creators
-- `GET /creator/link` — affiliate short link
-- `GET /creator/kyc` — bank details
-- `POST /api/vyral/webhooks` — partnership events
-
-## Attribution & payouts (short)
-
-1. Create creator → create affiliate link → share `shortLink`
-2. Capture `vyral_affid` on landing
-3. On paid order: `POST /api/platform/v1/store-orders` with `affiliateCode` + `commission`
-4. Report via analytics / payouts APIs; collect KYC before bank payouts
-
-UTMs on destinations are analytics-only. Payout attribution uses `affiliateCode` / `vyral_affid`.
-
-## License
-
-Sample code for integrating with Vyral Platform. See Vyral for Platform API terms.
+If this PRD and OpenAPI disagree on a field shape, **trust OpenAPI**.
