@@ -6,7 +6,9 @@
 **Platform docs:** [Integration guide](https://vyral.co.in/platform/INTEGRATION.md) · [OpenAPI](https://vyral.co.in/api/platform/openapi) · [Docs hub](https://vyral.co.in/platform/docs)
 
 **Creator journey (end-to-end, web + mobile):** [docs/CREATOR_JOURNEY.md](./docs/CREATOR_JOURNEY.md)  
-Apply → approve → short link → share → fan click → paid order → earnings → KYC → payouts.
+Apply → approve → short link → share → fan click → paid order → earnings → KYC → payouts.  
+
+Brand operators can also use the **Vyral brand dashboard** (`/brand/ambassador`, program settings, `/brand/dashboard`) for program controls and approvals when partnership mode is `DASHBOARD`.
 
 ---
 

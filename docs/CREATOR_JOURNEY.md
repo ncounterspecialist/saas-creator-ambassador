@@ -9,11 +9,25 @@ Brand admin / BFF steps are noted only where the creator depends on them.
 |---|---|---|
 | Your **mobile app** (iOS / Android) | Creator | Primary daily UX: link, share, stats, KYC, earnings |
 | Your **web app** | Creator (optional) | Same flows in browser if you offer web |
-| Your **web admin** | Brand team | Approve creator, Connect Vyral (not the creator) |
+| Your **web admin** / sample Worker | Brand team | Optional: approve creators, Connect Vyral, mirror controls in your product |
+| **Vyral brand dashboard** | Brand team | Native Vyral controls for the same program (see below) |
 | Your **backend / BFF** | Server | Only caller of Vyral Platform (`client_secret` + access token) |
 | This sample Worker | Demo | Reference UI for the same journey (`/apply`, `/creator/*`) |
 
 Platform contract: https://vyral.co.in/platform/INTEGRATION.md
+
+### Vyral brand dashboard (controls)
+
+Brands can run ambassador **controls in Vyral** without building every admin screen themselves. Sign in to Vyral as the brand org:
+
+| Control | Where in Vyral | Notes |
+|---|---|---|
+| Ambassador program (name, terms, ACTIVE/PAUSED, drives) | `/brand/settings` → ambassador program · `/brand/ambassador` → **Program** tab | Same program Platform `POST /ambassador-programs` updates |
+| Creators, performance, posts, payouts | `/brand/ambassador` | Tabs for overview, creators, performance, posts, payouts; filter by creator email |
+| Partnership / application decisions | `/brand/dashboard` (and related partnership UIs) | Used when approval mode is **DASHBOARD** |
+| Where new applications are decided | Platform `partnership-approval-mode` | **`DASHBOARD`** = handle in Vyral brand dashboard (webhook deliveries off). **`PLATFORM`** = send `partnership_request.created` to your app webhook so *your* admin (or sample Worker) decides |
+
+Creators still use **your** web/mobile app for daily link/share/earnings. The Vyral brand dashboard is for **brand operators** to configure the program and, if they choose DASHBOARD mode, approve creators inside Vyral.
 
 ---
 
@@ -46,11 +60,18 @@ Apply → Approved → Get short link → Share → Fan clicks → Fan pays
 
 **Creator goal:** Be accepted so they can earn.
 
+Approval can happen in **your product** or in the **Vyral brand dashboard**, depending on partnership approval mode:
+
+| Mode | Who decides | Creator-facing effect |
+|---|---|---|
+| `DASHBOARD` (default when webhooks are not driving approvals) | Brand ops in **Vyral** (`/brand/dashboard`, ambassador UIs) | Same: creator gets Approved; your app should reflect status |
+| `PLATFORM` | Your admin / sample Worker after webhook | Your BFF calls `PUT /api/platform/v1/partnership-requests/status` |
+
 | Actor | Action |
 |---|---|
-| Brand admin (web) | Approves in your admin UI |
-| Your BFF | `POST /api/platform/v1/creators` `{ "email": "creator@…" }` (idempotent) |
-| Optional | If webhooks are on: Vyral sends `partnership_request.created`; your server approve/reject via Platform |
+| Brand admin | Approves in **Vyral brand dashboard** *or* your admin UI |
+| Your BFF | `POST /api/platform/v1/creators` `{ "email": "creator@…" }` when you need a brand-scoped creator org for links/KYC/analytics (idempotent) |
+| Optional webhook path | Vyral sends `partnership_request.created` only when mode is `PLATFORM` and a webhook is registered |
 
 **Creator UX (web + mobile):** push / email / in-app “You’re approved — set up your link”.
 
