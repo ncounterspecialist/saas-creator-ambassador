@@ -198,7 +198,7 @@ Authorization: Bearer {platform_access_token}
   "amount": 1999,
   "currency": "INR",
   "status": "paid",
-  "affiliateCode": "<from session>",
+  "affiliateCode": "<utm_campaign from session>",
   "commission": 200
 }
 ```
