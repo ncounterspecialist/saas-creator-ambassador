@@ -33,32 +33,64 @@ Creators still use **your** web/mobile app for daily link/share/earnings. The Vy
 
 ## Journey map (happy path)
 
+**Gated (invite / apply):**
 ```
 Apply → Approved → Get short link → Share → Fan clicks → Fan pays
     → Creator sees earnings → Add bank (KYC) → Payout visibility
 ```
 
+**Open access (everyone eligible — no invite flow):**
+```
+Eligible user taps “Get my link” → Create creator on Vyral → Get short link
+    → Share → Fan clicks → Fan pays → Earnings → KYC → Payout visibility
+```
+
 ---
 
-## Stage 1 — Apply to the program
+## Stage 1 — Join the program (apply **or** open access)
 
-**Creator goal:** Join the brand’s ambassador program.
+**Creator goal:** Be in the brand’s ambassador program so they can get a link.
+
+Brands choose how strict joining is:
+
+### A) Invite / apply flow (gated)
+
+Use when only some creators should join (review, waitlist, VIP).
 
 | | Web | Mobile |
 |---|---|---|
 | UX | Apply form (email, Instagram, etc.) on brand site | In-app “Become an ambassador” / apply screen |
-| Data | Your DB stores the application | Same — post to **your** API |
+| Data | Your DB stores the application (Pending / Waitlisted / …) | Same — post to **your** API |
 | Vyral | Not required yet | Not required yet |
 
 **Sample repo:** `GET /apply` → Pending application.
 
-**Exit:** Application status = Pending (or Waitlisted).
+**Exit:** Application status = Pending (or Waitlisted) → continue to Stage 2.
+
+### B) Everyone is eligible (no invite / apply flow)
+
+Use when **any signed-in user** (or any user who meets a light rule, e.g. has an account) can become an ambassador immediately — no application form, no waitlist, no “invite-only” gate.
+
+| | What to do |
+|---|---|
+| Product | Skip apply UI. Show **“Start earning” / “Get my link”** on web + mobile for eligible users. |
+| Your BFF | On that tap: `POST /api/platform/v1/creators` `{ email }` (idempotent), then go straight to **Stage 3** (affiliate link). |
+| Approval | Treat as auto-approved in *your* product. You do **not** need a Pending → Approved pipeline. |
+| Vyral brand dashboard | Still use `/brand/ambassador` for program settings, performance, payouts. Partnership **apply** UIs are unused for this cohort. |
+| Webhooks | Optional. If nobody “applies”, you typically leave approval mode on **`DASHBOARD`** or unused; no `partnership_request.created` volume from an apply form. |
+| Sample repo | You can deep-link creators to `/creator/select` → `/creator/link` and skip `/apply`. |
+
+**Eligibility rules (your app, not Vyral):** examples — all logged-in users; users with verified email; users in a country; users who completed onboarding. Encode that in your BFF before calling `POST /creators`.
+
+**Exit:** Creator org exists on Vyral for that email → **skip Stage 2** → Stage 3.
 
 ---
 
-## Stage 2 — Get approved
+## Stage 2 — Get approved *(gated programs only)*
 
-**Creator goal:** Be accepted so they can earn.
+**Skip this stage** when everyone is eligible (Stage 1B). Go to Stage 3 after `POST /creators`.
+
+**Creator goal:** Be accepted so they can earn (invite / apply programs only).
 
 Approval can happen in **your product** or in the **Vyral brand dashboard**, depending on partnership approval mode:
 
