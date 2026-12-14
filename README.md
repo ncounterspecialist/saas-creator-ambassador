@@ -29,8 +29,9 @@ Registering the SAAS store alone is **not** enough. Work through these in order.
 | **B7** | Choose how creators join | **Your product** | Gated apply **or** open access (“Get my link” for everyone eligible) |
 | **B8** | Choose where applications are approved *(if gated)* | **Vyral** partnership approval mode | `DASHBOARD` = approve in Vyral `/brand/dashboard` · `PLATFORM` = webhooks to your admin |
 | **B9** | Ship creator UX | **Your product** web + mobile | Short link, share, stats, earnings, KYC |
-| **B10** | Capture UTMs on landing + post paid orders | **Your product** backend | `utm_campaign` → `affiliateCode` on `store-orders` |
-| **B11** | (Optional) Register webhooks | **Your product** + Platform `PUT /webhooks` | Enable mode `PLATFORM` if you approve in-app |
+| **B10** | Capture UTMs on landing; post paid orders and each subscription renewal | **Your product** backend | `utm_campaign` → `affiliateCode` on `store-orders`; unique `orderId` per paid period |
+| **B11** | Month-end reconciliation of confirmed earnings | **Your product** finance + Vyral analytics | Align paid invoices with Vyral monthly totals before payout |
+| **B12** | (Optional) Register webhooks | **Your product** + Platform `PUT /webhooks` | Enable mode `PLATFORM` if you approve in-app |
 
 ### After B2 only (“store registered”)
 
@@ -47,11 +48,12 @@ You are **not** integration-ready yet. You still need **B3–B6** at minimum (cr
 - [ ] **B7** Join path chosen (apply vs open access)  
 - [ ] **B8** Approval mode chosen (Vyral dashboard vs your app)  
 - [ ] **B9** Creator can get and share `shortLink` (web and/or mobile)  
-- [ ] **B10** Test paid order appears in `/brand/ambassador` payouts / analytics  
-- [ ] **B11** Webhooks verified (only if `PLATFORM` mode)  
+- [ ] **B10** First paid order and a renewal both appear in `/brand/ambassador` payouts / analytics  
+- [ ] **B11** Month-end reconciliation process defined (billing vs Vyral analytics)  
+- [ ] **B12** Webhooks verified (only if `PLATFORM` mode)  
 
 Detailed UI clicks for **B3**: [Step 0b](#step-0b--get-client_id-and-client_secret-vyral-brand-settings).  
-Engineering detail for **B5–B11**: [§ 7 Step-by-step integration](#7-step-by-step-integration).
+Engineering detail for **B5–B12**: [§ 7 Step-by-step integration](#7-step-by-step-integration).
 
 ---
 
@@ -76,7 +78,7 @@ This repo is a **reference Worker** that implements those Platform calls end-to-
 
 1. Brand admin connects Vyral once (OAuth); every API call is org-scoped by the access token.
 2. Creators (web or mobile) get a shareable **`shortLink`**; clicks and paid conversions attribute to them.
-3. Your backend posts paid/refunded orders with `affiliateCode` + `commission`.
+3. Your backend posts paid and refunded orders, including each subscription renewal, with `affiliateCode` and `commission`.
 4. Web admin + mobile creator surfaces show analytics, earnings, KYC, payouts.
 5. Optional: approve creator applications inside your app via webhooks.
 
@@ -267,7 +269,25 @@ Your checkout must read stored **`utm_campaign`** → send as `affiliateCode` on
 
 Hook your existing **paid** / **refunded** / **cancelled** webhooks (Stripe, Razorpay, Play Billing, App Store, etc.) → `POST /api/platform/v1/store-orders`.
 
-`orderId` must be idempotent.
+`orderId` must be idempotent. Retries with the same id are safe and do not duplicate the commission.
+
+#### Subscription renewals
+
+Recurring creator commissions are recorded only when your product reports each successful paid period. Your billing system remains the source of truth for charges; Vyral does not generate renewal commissions independently.
+
+For the initial purchase and for **each subsequent renewal**, call `POST /api/platform/v1/store-orders` with:
+
+1. A **unique `orderId`** for that billing period (for example your gateway invoice id, or `{subscriptionId}-{YYYY-MM}`). Reusing a previous period’s `orderId` will not create an additional commission.
+2. The **same `affiliateCode`** retained for that customer from `utm_campaign`.
+3. That period’s `amount` and `commission`, with `status: "paid"`.
+
+A renewal that is charged in your billing system but not posted to Vyral will not appear in creator earnings for that period.
+
+#### Month-end reconciliation
+
+Before treating commissions as final for a calendar month, compare Vyral analytics and payout rows for that range with your billing export of paid invoices. Post any missing periods, then proceed with creator payouts from the reconciled ledger.
+
+Reference: [Platform INTEGRATION.md — Store orders](https://vyral.co.in/platform/INTEGRATION.md).
 
 ### Step 7 — Analytics & posts
 
@@ -363,7 +383,8 @@ Run the sample locally to learn the Platform contract, then reimplement against 
 - [ ] Mobile never embeds `client_secret` or Platform access token.  
 - [ ] Creator (web + mobile) can display and share `shortLink`.  
 - [ ] Web cookie + mobile deep link both persist UTMs (`utm_campaign`) until conversion.  
-- [ ] Paid order appears in analytics + creator payouts.  
+- [ ] Initial paid order appears in analytics and creator payouts.  
+- [ ] Subscription renewal posts a new `orderId` and appears as a separate commission.  
 - [ ] Refunded order updates reporting.  
 - [ ] KYC write/read works from web and mobile via BFF.  
 - [ ] Webhook signature verified; approve works (if enabled).  
@@ -377,7 +398,7 @@ Run the sample locally to learn the Platform contract, then reimplement against 
 |---|---|
 | **M1** | Server OAuth + token vault + web Connect UI |
 | **M2** | Program + creators + short link on web + mobile share |
-| **M3** | Web + mobile affiliate capture + `store-orders` (attribution live) |
+| **M3** | Web + mobile affiliate capture + `store-orders` (initial purchase and renewals) |
 | **M4** | Analytics + payouts + KYC (web admin + creator mobile) |
 | **M5** | Webhooks + in-app approve (optional) |
 

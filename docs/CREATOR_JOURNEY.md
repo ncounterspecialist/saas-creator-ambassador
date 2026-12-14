@@ -208,9 +208,19 @@ Authorization: Bearer {platform_access_token}
 
 4. Refunds/cancels → same API with `status: "refunded"` | `"cancelled"`.
 
-**Creator UX:** “You earned ₹X” appears after the next analytics/payouts refresh (push optional).
+### Subscription renewals
 
-**Exit:** Attributed order + commission row exist on Vyral for that creator.
+For subscription products, repeat step 3 on **each successful renewal**:
+
+- Assign a **unique `orderId`** for that billing period.
+- Reuse the **same `affiliateCode`** stored for the customer.
+- Send that period’s `amount` and `commission` with `status: "paid"`.
+
+Renewal commissions appear in creator earnings only after your product posts them. At month end, reconcile Vyral analytics with your paid invoice export before final payouts.
+
+**Creator UX:** Earnings update after the next analytics or payouts refresh (optional push notification).
+
+**Exit:** Attributed order and commission rows exist on Vyral for the creator, including each renewal period you reported.
 
 ---
 
