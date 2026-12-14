@@ -1,0 +1,63 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "saas-creator-ambassador-app-dev",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-13",
+  "workers_dev": true,
+  "vars": {
+    "VYRAL_HOST": "https://development.vyral.co.in",
+    "APP_ORIGIN": "https://YOUR_DEV_WORKER.workers.dev",
+    "EMAIL_FROM": "no-reply@example.com"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "saas-creator-ambassador-app-dev",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  },
+  "env": {
+    "production": {
+      "name": "saas-creator-ambassador-app-prod",
+      "workers_dev": true,
+      "vars": {
+        "VYRAL_HOST": "https://vyral.co.in",
+        "APP_ORIGIN": "https://YOUR_PROD_WORKER.workers.dev",
+        "EMAIL_FROM": "no-reply@example.com"
+      },
+      "send_email": [
+        {
+          "name": "EMAIL"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "saas-creator-ambassador-app-prod",
+          "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "invocation_logs": true
+        }
+      }
+    }
+  }
+}
