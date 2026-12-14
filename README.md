@@ -5,6 +5,9 @@
 **Reference sample:** this repo (Cloudflare Worker demo branded as *Lush Hair Africa*)  
 **Platform docs:** [Integration guide](https://vyral.co.in/platform/INTEGRATION.md) · [OpenAPI](https://vyral.co.in/api/platform/openapi) · [Docs hub](https://vyral.co.in/platform/docs)
 
+**Creator journey (end-to-end, web + mobile):** [docs/CREATOR_JOURNEY.md](./docs/CREATOR_JOURNEY.md)  
+Apply → approve → short link → share → fan click → paid order → earnings → KYC → payouts.
+
 ---
 
 ## 1. Purpose
